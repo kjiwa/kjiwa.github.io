@@ -74,6 +74,11 @@ canvas[hidden],
   outline-offset: var(--ring);
 }
 
+/* Focused by script so it is read out; a ring would make it look like a control. */
+.message:focus-visible {
+  outline: none;
+}
+
 .button {
   min-height: var(--target);
   min-width: var(--target);

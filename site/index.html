@@ -1,24 +1,43 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'">
-<meta name="theme-color" content="#f6f6f3">
-<meta name="color-scheme" content="light">
-<title>Field</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="page.js"></script>
-</head>
-<body>
-<main id="root" data-palette="chart" data-colors="25" data-theme="light" data-wordmark="1">
-<h1 id="title" class="visually-hidden">Field</h1>
-<canvas id="canvas" role="img" aria-label="An abstract field of colored squares, one for each commit" hidden></canvas>
-<div id="notice" class="notice" hidden>
-<p id="message" class="message" tabindex="-1"></p>
-<button id="retry" type="button" class="button">Retry</button>
-</div>
-<p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
-</main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'"
+    />
+    <meta name="theme-color" content="#f6f6f3" />
+    <meta name="color-scheme" content="light" />
+    <title>kjiwa</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body>
+    <main
+      id="root"
+      data-palette="chart"
+      data-colors="25"
+      data-theme="light"
+      data-wordmark="1"
+    >
+      <h1 id="title" class="visually-hidden">kjiwa</h1>
+      <canvas
+        id="canvas"
+        role="img"
+        aria-label="Colored squares, one for each commit"
+        hidden
+      ></canvas>
+      <div id="notice" class="notice" hidden>
+        <p id="message" class="message" tabindex="-1"></p>
+        <button id="retry" type="button" class="button">Retry</button>
+      </div>
+      <p
+        id="status"
+        class="visually-hidden"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </main>
+  </body>
 </html>

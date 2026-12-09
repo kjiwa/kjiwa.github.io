@@ -66,10 +66,16 @@ test("defaults", () => {
 });
 
 test("invalid values throw naming the allowed set", () => {
-  assert.throws(() => parseOptions({ grain: "minute" }), /hour, day, week, month, quarter, year/);
+  assert.throws(
+    () => parseOptions({ grain: "minute" }),
+    /hour, day, week, month, quarter, year/,
+  );
   assert.throws(() => parseOptions({ empty: "x" }), /keep, skip/);
   assert.throws(() => parseOptions({ method: "x" }), /conic, lattice, parity/);
-  assert.throws(() => parseOptions({ palette: "x" }), /two, mono, spectrum, chart/);
+  assert.throws(
+    () => parseOptions({ palette: "x" }),
+    /two, mono, spectrum, chart/,
+  );
   assert.throws(() => parseOptions({ theme: "x" }), /light, dark/);
   assert.throws(() => parseOptions({ colors: "1" }), /2\.\.4096/);
   assert.throws(() => parseOptions({ colors: "4097" }), /2\.\.4096/);
@@ -97,7 +103,12 @@ test("smallest prime >= n", () => {
 });
 
 test("residue to color index stays in bounds", () => {
-  for (const [p, n] of [[11, 2], [11, 4096], [97, 25], [2, 72]]) {
+  for (const [p, n] of [
+    [11, 2],
+    [11, 4096],
+    [97, 25],
+    [2, 72],
+  ]) {
     for (let r = 0; r < p; r++) {
       const i = colorIndex(r, n, p);
       assert.ok(i >= 0 && i < n, `${r} ${n} ${p} -> ${i}`);
@@ -145,7 +156,10 @@ test("aggregation by day, keep and skip", () => {
 
 test("aggregation by hour on seconds data", () => {
   const b = aggregate(SECONDS, parseOptions({ grain: "hour", empty: "skip" }));
-  assert.deepEqual(b.map((x) => x.commits), [2, 1]);
+  assert.deepEqual(
+    b.map((x) => x.commits),
+    [2, 1],
+  );
 });
 
 test("palette sizes equal colors; spectrum is distinct", () => {
@@ -159,7 +173,10 @@ test("palette sizes equal colors; spectrum is distinct", () => {
     const pal = buildPalette(palette, 72).map((c) => c.join(","));
     assert.equal(new Set(pal).size, 72);
   }
-  assert.equal(new Set(buildPalette("mono", 25).map((c) => c.join(","))).size, 25);
+  assert.equal(
+    new Set(buildPalette("mono", 25).map((c) => c.join(","))).size,
+    25,
+  );
   assert.notDeepEqual(buildPalette("chart", 25), buildPalette("spectrum", 25));
   assert.deepEqual(buildPalette("chart", 25), buildPalette("chart", 25));
 });
@@ -169,7 +186,8 @@ test("no palette entry equals the ground", () => {
     const g = groundColor(theme).join(",");
     for (const palette of ["two", "mono", "spectrum", "chart"]) {
       for (const n of [2, 25, 256]) {
-        for (const c of buildPalette(palette, n)) assert.notEqual(c.join(","), g);
+        for (const c of buildPalette(palette, n))
+          assert.notEqual(c.join(","), g);
       }
     }
   }
@@ -217,18 +235,34 @@ test("empty bucket is ground color; busy bucket is not all ground", () => {
 });
 
 test("lattice coefficients leave a visible image for any totals", () => {
-  for (const [commits, plans] of [[3916, 1154], [3, 5], [5, 3], [0, 0], [1, 1], [64, 5], [7919, 7]]) {
+  for (const [commits, plans] of [
+    [3916, 1154],
+    [3, 5],
+    [5, 3],
+    [0, 0],
+    [1, 1],
+    [64, 5],
+    [7919, 7],
+  ]) {
     const { a, b, lit } = latticeCoefficients(commits, plans);
-    assert.ok(lit >= LATTICE_MIN_LIT, `totals ${commits},${plans} gave ${a},${b} with ${lit} lit`);
+    assert.ok(
+      lit >= LATTICE_MIN_LIT,
+      `totals ${commits},${plans} gave ${a},${b} with ${lit} lit`,
+    );
   }
 });
 
 test("lattice render of the real-size totals is not blank", () => {
-  const history = { unit: 86400, commits: Array.from({ length: 3916 }, (_, i) => [i, 0, 1, 1]), plans: Array.from({ length: 1154 }, () => [0, 1, 2, -1]) };
+  const history = {
+    unit: 86400,
+    commits: Array.from({ length: 3916 }, (_, i) => [i, 0, 1, 1]),
+    plans: Array.from({ length: 1154 }, () => [0, 1, 2, -1]),
+  };
   const img = render(history, parseOptions({ method: "lattice" }));
   const ground = img.rgba.slice(0, 4).join();
   let lit = 0;
-  for (let i = 0; i < img.rgba.length; i += 4) if (img.rgba.slice(i, i + 4).join() !== ground) lit++;
+  for (let i = 0; i < img.rgba.length; i += 4)
+    if (img.rgba.slice(i, i + 4).join() !== ground) lit++;
   assert.ok(lit >= LATTICE_MIN_LIT);
 });
 
@@ -241,7 +275,8 @@ function oldParity(history, options) {
   const side = Math.max(1, Math.ceil(Math.sqrt(commits.length)));
   const width = side * o.tile;
   const rgba = new Uint8Array(width * width * 4);
-  for (let i = 0; i < width * width; i++) rgba.set([...ground, 255].slice(0, 4), i * 4);
+  for (let i = 0; i < width * width; i++)
+    rgba.set([...ground, 255].slice(0, 4), i * 4);
   const offset = Math.floor(o.colors / 2);
   commits.forEach((c, i) => {
     const open = buckets[bucketOf(c[0]) - first].plans > 0;
@@ -249,7 +284,8 @@ function oldParity(history, options) {
     const ox = (i % side) * o.tile;
     const oy = Math.floor(i / side) * o.tile;
     for (let y = 0; y < o.tile; y++) {
-      for (let x = 0; x < o.tile; x++) rgba.set(palette[index], ((oy + y) * width + ox + x) * 4);
+      for (let x = 0; x < o.tile; x++)
+        rgba.set(palette[index], ((oy + y) * width + ox + x) * 4);
     }
   });
   return { width, height: width, rgba };
@@ -258,10 +294,20 @@ function oldParity(history, options) {
 test("parityCells: time order, stable on ties, open flag from plans in the bucket", () => {
   const history = {
     unit: 86400,
-    commits: [[105, 0, 4, 90], [100, 0, 2, 10], [100, 0, 3, 200], [101, 1, 1, 33]],
+    commits: [
+      [105, 0, 4, 90],
+      [100, 0, 2, 10],
+      [100, 0, 3, 200],
+      [101, 1, 1, 33],
+    ],
     plans: [[100, 100, 1, -1]],
   };
-  assert.deepEqual(parityCells(history, parseOptions({})), [[10, 1], [200, 1], [33, 0], [90, 0]]);
+  assert.deepEqual(parityCells(history, parseOptions({})), [
+    [10, 1],
+    [200, 1],
+    [33, 0],
+    [90, 0],
+  ]);
 });
 
 test("cellColorIndex offsets open cells by half the colors", () => {
@@ -283,10 +329,20 @@ test("renderParity matches the previous inline logic", () => {
 test("renderParity from published cells equals the full history", () => {
   const options = parseOptions({ method: "parity", tile: "3" });
   const published = { cells: parityCells(DAYS, options) };
-  assert.deepEqual(Buffer.from(render(published, options).rgba), Buffer.from(render(DAYS, options).rgba));
+  assert.deepEqual(
+    Buffer.from(render(published, options).rgba),
+    Buffer.from(render(DAYS, options).rgba),
+  );
 });
 
-const VIEWPORTS = [[320, 568], [393, 852], [768, 1024], [1280, 720], [1920, 1080], [2560, 1080]];
+const VIEWPORTS = [
+  [320, 568],
+  [393, 852],
+  [768, 1024],
+  [1280, 720],
+  [1920, 1080],
+  [2560, 1080],
+];
 
 test("gridFor: empty and single cell", () => {
   assert.deepEqual(gridFor(0, 100, 100), { cols: 0, rows: 0, extra: 0 });
@@ -301,19 +357,30 @@ test("gridFor: covers n, few extras, near-square cells on realistic viewports", 
     const { cols, rows, extra } = gridFor(n, w, h);
     assert.equal(cols * rows - n, extra);
     assert.ok(extra >= 0 && extra < cols, `${w}x${h} extra ${extra}`);
-    const aspect = (w / cols) / (h / rows);
+    const aspect = w / cols / (h / rows);
     assert.ok(aspect > 0.85 && aspect < 1.15, `${w}x${h} aspect ${aspect}`);
-    console.log(`gridFor ${w}x${h}: ${cols}x${rows} extra ${extra} aspect ${aspect.toFixed(3)}`);
+    console.log(
+      `gridFor ${w}x${h}: ${cols}x${rows} extra ${extra} aspect ${aspect.toFixed(3)}`,
+    );
   }
 });
 
 test("cellEdges tile the size exactly", () => {
-  for (const [count, size] of [[1, 1], [40, 320], [97, 393], [60, 852], [83, 1920], [50, 1080], [7, 7]]) {
+  for (const [count, size] of [
+    [1, 1],
+    [40, 320],
+    [97, 393],
+    [60, 852],
+    [83, 1920],
+    [50, 1080],
+    [7, 7],
+  ]) {
     const e = cellEdges(count, size);
     assert.equal(e.length, count + 1);
     assert.equal(e[0], 0);
     assert.equal(e[count], size);
-    for (let k = 1; k <= count; k++) assert.ok(e[k] > e[k - 1], `${count}/${size} at ${k}`);
+    for (let k = 1; k <= count; k++)
+      assert.ok(e[k] > e[k - 1], `${count}/${size} at ${k}`);
   }
 });
 
@@ -321,12 +388,20 @@ const GLYPH_PIXELS = (rows) => rows.join("").split("X").length - 1;
 
 test("wordmark: lit count, centering, narrow grid, determinism", () => {
   const word = ["k", "j", "i", "w", "a"];
-  const expected = word.reduce((sum, ch) => sum + GLYPH_PIXELS(WORDMARK[ch]), 0);
+  const expected = word.reduce(
+    (sum, ch) => sum + GLYPH_PIXELS(WORDMARK[ch]),
+    0,
+  );
   for (const ch of word) {
     assert.equal(WORDMARK[ch].length, 7);
     for (const row of WORDMARK[ch]) assert.match(row, /^[X.]{5}$/);
   }
-  for (const [cols, rows] of [[31, 9], [40, 60], [97, 60], [83, 50]]) {
+  for (const [cols, rows] of [
+    [31, 9],
+    [40, 60],
+    [97, 60],
+    [83, 50],
+  ]) {
     const cells = wordmarkCells(cols, rows);
     assert.equal(cells.size, expected);
     const xs = [...cells].map((i) => i % cols);
@@ -335,8 +410,14 @@ test("wordmark: lit count, centering, narrow grid, determinism", () => {
     const right = cols - 1 - Math.max(...xs);
     const top = Math.min(...ys);
     const bottom = rows - 1 - Math.max(...ys);
-    assert.ok(Math.abs(left - right) <= 1, `${cols}x${rows} h margins ${left} ${right}`);
-    assert.ok(Math.abs(top - bottom) <= 1, `${cols}x${rows} v margins ${top} ${bottom}`);
+    assert.ok(
+      Math.abs(left - right) <= 1,
+      `${cols}x${rows} h margins ${left} ${right}`,
+    );
+    assert.ok(
+      Math.abs(top - bottom) <= 1,
+      `${cols}x${rows} v margins ${top} ${bottom}`,
+    );
     assert.deepEqual([...wordmarkCells(cols, rows)], [...cells]);
   }
   assert.equal(wordmarkCells(30, 60).size, 0);

@@ -1,12 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PUBLISH = fileURLToPath(new URL("../scripts/publish.mjs", import.meta.url));
+const PUBLISH = fileURLToPath(
+  new URL("../scripts/publish.mjs", import.meta.url),
+);
 const LOCAL = {
   unit: 1,
   commits: [
@@ -56,5 +64,8 @@ test("a failed rename leaves no temp file behind", () => {
   mkdirSync(output);
   writeFileSync(join(output, "keep"), "x");
   assert.equal(run(input, output).status, 1);
-  assert.deepEqual(readdirSync(dir).filter((name) => name.includes(".tmp.")), []);
+  assert.deepEqual(
+    readdirSync(dir).filter((name) => name.includes(".tmp.")),
+    [],
+  );
 });
