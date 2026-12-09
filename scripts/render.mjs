@@ -5,7 +5,17 @@ import { deflateSync } from "node:zlib";
 import { parseOptions, render } from "../site/field.js";
 
 const DEFAULT_INPUT = "history.local.json";
-const OPTION_FLAGS = ["grain", "empty", "method", "palette", "colors", "modulus", "tile", "scale", "theme"];
+const OPTION_FLAGS = [
+  "grain",
+  "empty",
+  "method",
+  "palette",
+  "colors",
+  "modulus",
+  "tile",
+  "scale",
+  "theme",
+];
 const ALL_GRAINS = ["day", "week", "month"];
 const ALL_COLORS = [2, 25, 72, 256, 4096];
 const ALL_PALETTES = ["two", "mono", "spectrum", "chart"];
@@ -64,14 +74,17 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 2) {
     const flag = argv[i];
     const value = argv[i + 1];
-    if (!flag.startsWith("--") || value === undefined) throw new Error(`bad argument "${flag}"\n${USAGE}`);
+    if (!flag.startsWith("--") || value === undefined)
+      throw new Error(`bad argument "${flag}"\n${USAGE}`);
     const name = flag.slice(2);
     if (OPTION_FLAGS.includes(name)) args.options[name] = value;
     else if (["input", "out", "all"].includes(name)) args[name] = value;
     else throw new Error(`unknown flag "${flag}"\n${USAGE}`);
   }
-  if (!args.out && !args.all) throw new Error(`one of --out or --all is required\n${USAGE}`);
-  if (args.out && args.all) throw new Error(`--out and --all are exclusive\n${USAGE}`);
+  if (!args.out && !args.all)
+    throw new Error(`one of --out or --all is required\n${USAGE}`);
+  if (args.out && args.all)
+    throw new Error(`--out and --all are exclusive\n${USAGE}`);
   return args;
 }
 
@@ -81,11 +94,15 @@ function combinations() {
     for (const grain of grains) {
       for (const palette of ALL_PALETTES) {
         const colorsList = palette === "two" ? [2] : ALL_COLORS;
-        const themes = DARK_PALETTES.includes(palette) && method === "conic" ? ["light", "dark"] : ["light"];
+        const themes =
+          DARK_PALETTES.includes(palette) && method === "conic"
+            ? ["light", "dark"]
+            : ["light"];
         for (const colors of colorsList) {
           for (const theme of themes) {
             const set = { method, palette, colors: String(colors), theme };
-            if (method === "conic") Object.assign(set, { grain, empty: "keep" });
+            if (method === "conic")
+              Object.assign(set, { grain, empty: "keep" });
             sets.push(set);
           }
         }
@@ -107,40 +124,71 @@ function nameOf(o) {
 
 function captionOf(o) {
   const keys = o.method === "conic" ? ["method", "grain", "empty"] : ["method"];
-  return [...keys, "palette", "colors", "theme"].map((k) => `${k}=${o[k]}`).join(" ");
+  return [...keys, "palette", "colors", "theme"]
+    .map((k) => `${k}=${o[k]}`)
+    .join(" ");
 }
 
-const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const escapeHtml = (s) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
 function contactSheet(entries) {
   const figures = entries
     .map(
-      ({ file, caption }) =>
-        `<figure><img src="${escapeHtml(file)}" alt="${escapeHtml(caption)}" loading="lazy"><figcaption>${escapeHtml(caption)}</figcaption></figure>`,
+      ({ file, caption }) => `      <figure>
+        <img src="${escapeHtml(file)}" alt="${escapeHtml(caption)}" loading="lazy">
+        <figcaption>${escapeHtml(caption)}</figcaption>
+      </figure>`,
     )
     .join("\n");
   return `<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
-<title>Field renderings</title>
-<style>
-:root { color-scheme: light dark; --gap: 1rem; --fg: CanvasText; --bg: Canvas; --cell: 16rem; }
-body { margin: var(--gap); font: 0.875rem/1.4 system-ui, sans-serif; color: var(--fg); background: var(--bg); }
-main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--cell), 100%), 1fr)); gap: var(--gap); }
-figure { margin: 0; min-width: 0; }
-img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
-figcaption { margin-top: 0.25rem; overflow-wrap: anywhere; }
-</style>
-</head>
-<body>
-<h1>Field renderings (${entries.length})</h1>
-<main>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+    <title>Renderings</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --gap: 1rem;
+        --fg: CanvasText;
+        --bg: Canvas;
+        --cell: 16rem;
+      }
+      body {
+        margin: var(--gap);
+        font: 0.875rem/1.4 system-ui, sans-serif;
+        color: var(--fg);
+        background: var(--bg);
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(var(--cell), 100%), 1fr));
+        gap: var(--gap);
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        image-rendering: pixelated;
+      }
+      figcaption {
+        margin-top: 0.25rem;
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Renderings (${entries.length})</h1>
+    <main>
 ${figures}
-</main>
-</body>
+    </main>
+  </body>
 </html>
 `;
 }
@@ -158,7 +206,9 @@ function writeAll(history, dir, base) {
     entries.push({ file, caption: captionOf(options) });
   }
   writeFileSync(join(dir, "index.html"), contactSheet(entries));
-  console.log(`wrote ${entries.length} PNGs (${bytes} bytes) and index.html to ${dir}`);
+  console.log(
+    `wrote ${entries.length} PNGs (${bytes} bytes) and index.html to ${dir}`,
+  );
 }
 
 function main(argv) {
@@ -166,7 +216,9 @@ function main(argv) {
   try {
     args = parseArgs(argv);
     const base = parseOptions(args.options);
-    const history = JSON.parse(readFileSync(args.input ?? DEFAULT_INPUT, "utf8"));
+    const history = JSON.parse(
+      readFileSync(args.input ?? DEFAULT_INPUT, "utf8"),
+    );
     if (args.all) {
       writeAll(history, args.all, args.options);
     } else {

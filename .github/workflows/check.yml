@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: 24
 
+      - run: npx --yes prettier@3.10.2 --check .
+      - run: go run mvdan.cc/sh/v3/cmd/shfmt@v3.15.0 -d scripts tests
       - run: shellcheck -s sh -x scripts/*.sh tests/*.sh
       - run: sh tests/check.test.sh
       - run: sh tests/extract.test.sh

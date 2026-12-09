@@ -26,7 +26,9 @@ const EPOCH_MONDAY = 4;
 
 function oneOf(name, value, allowed) {
   if (!allowed.includes(value)) {
-    throw new Error(`${name} must be one of ${allowed.join(", ")} (got "${value}")`);
+    throw new Error(
+      `${name} must be one of ${allowed.join(", ")} (got "${value}")`,
+    );
   }
   return value;
 }
@@ -35,7 +37,9 @@ function integerIn(name, value, min, max) {
   const text = String(value);
   const n = Number(text);
   if (!/^\d+$/.test(text) || n < min || n > max) {
-    throw new Error(`${name} must be an integer in ${min}..${max} (got "${value}")`);
+    throw new Error(
+      `${name} must be an integer in ${min}..${max} (got "${value}")`,
+    );
   }
   return n;
 }
@@ -53,25 +57,41 @@ export function smallestPrimeAtLeast(n) {
 }
 
 export function parseOptions(raw = {}) {
-  const known = ["grain", "empty", "method", "palette", "colors", "modulus", "tile", "scale", "theme"];
+  const known = [
+    "grain",
+    "empty",
+    "method",
+    "palette",
+    "colors",
+    "modulus",
+    "tile",
+    "scale",
+    "theme",
+  ];
   for (const key of Object.keys(raw)) {
-    if (!known.includes(key)) throw new Error(`unknown option "${key}"; allowed: ${known.join(", ")}`);
+    if (!known.includes(key))
+      throw new Error(`unknown option "${key}"; allowed: ${known.join(", ")}`);
   }
-  const get = (key, fallback) => (raw[key] === undefined || raw[key] === "" ? fallback : raw[key]);
+  const get = (key, fallback) =>
+    raw[key] === undefined || raw[key] === "" ? fallback : raw[key];
   const palette = oneOf("palette", get("palette", "spectrum"), PALETTES);
   const tile = integerIn("tile", get("tile", 8), 1, 256);
   const modulusRaw = get("modulus", undefined);
   let modulus = smallestPrimeAtLeast(tile);
   if (modulusRaw !== undefined) {
     modulus = integerIn("modulus", modulusRaw, 2, 1000003);
-    if (!isPrime(modulus)) throw new Error(`modulus must be prime (got "${modulusRaw}")`);
+    if (!isPrime(modulus))
+      throw new Error(`modulus must be prime (got "${modulusRaw}")`);
   }
   return {
     grain: oneOf("grain", get("grain", "day"), GRAINS),
     empty: oneOf("empty", get("empty", "keep"), EMPTIES),
     method: oneOf("method", get("method", "conic"), METHODS),
     palette,
-    colors: palette === "two" ? 2 : integerIn("colors", get("colors", 25), MIN_COLORS, MAX_COLORS),
+    colors:
+      palette === "two"
+        ? 2
+        : integerIn("colors", get("colors", 25), MIN_COLORS, MAX_COLORS),
     modulus,
     tile,
     scale: integerIn("scale", get("scale", 1), 1, 64),
@@ -100,7 +120,9 @@ export function isPerfectSquare(n) {
     }
     x = y;
   }
-  return x * x === big || (x + 1n) * (x + 1n) === big || (x - 1n) * (x - 1n) === big;
+  return (
+    x * x === big || (x + 1n) * (x + 1n) === big || (x - 1n) * (x - 1n) === big
+  );
 }
 
 export function weekStart(day) {
@@ -111,7 +133,13 @@ function civilFromDays(days) {
   const z = days + 719468;
   const era = Math.floor(z / 146097);
   const doe = z - era * 146097;
-  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+  const yoe = Math.floor(
+    (doe -
+      Math.floor(doe / 1460) +
+      Math.floor(doe / 36524) -
+      Math.floor(doe / 146096)) /
+      365,
+  );
   const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
   const mp = Math.floor((5 * doy + 2) / 153);
   const month = mp < 10 ? mp + 3 : mp - 9;
@@ -139,7 +167,9 @@ function bucketFunction(grain, unit) {
 
 function checkGrain(grain, unit) {
   if (GRAIN_SECONDS[grain] < unit) {
-    throw new Error(`grain "${grain}" is finer than the data unit (${unit} s); use ${GRAINS.filter((g) => GRAIN_SECONDS[g] >= unit).join(", ")}`);
+    throw new Error(
+      `grain "${grain}" is finer than the data unit (${unit} s); use ${GRAINS.filter((g) => GRAIN_SECONDS[g] >= unit).join(", ")}`,
+    );
   }
 }
 
@@ -150,7 +180,11 @@ export function tally(history, grain) {
   const indices = history.commits.map((c) => bucketOf(c[0]));
   const first = Math.min(...indices);
   const last = Math.max(...indices);
-  const buckets = Array.from({ length: last - first + 1 }, () => ({ commits: 0, lines: 0, plans: 0 }));
+  const buckets = Array.from({ length: last - first + 1 }, () => ({
+    commits: 0,
+    lines: 0,
+    plans: 0,
+  }));
   history.commits.forEach((c, i) => {
     const b = buckets[indices[i] - first];
     b.commits += 1;
@@ -175,7 +209,9 @@ export function tally(history, grain) {
 
 export function aggregate(history, options) {
   const { buckets } = tally(history, options.grain);
-  return options.empty === "skip" ? buckets.filter((b) => b.commits > 0) : buckets;
+  return options.empty === "skip"
+    ? buckets.filter((b) => b.commits > 0)
+    : buckets;
 }
 
 export function groundColor(theme) {
@@ -199,11 +235,12 @@ function oklchToSrgb(lightness, chroma, hue) {
   let lo = 0;
   let hi = chroma;
   if (inGamut(toRgb(hi))) lo = hi;
-  else for (let i = 0; i < 24; i++) {
-    const mid = (lo + hi) / 2;
-    if (inGamut(toRgb(mid))) lo = mid;
-    else hi = mid;
-  }
+  else
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(toRgb(mid))) lo = mid;
+      else hi = mid;
+    }
   return toRgb(lo).map((v) => {
     const c = Math.min(1, Math.max(0, v));
     const e = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
@@ -229,7 +266,9 @@ function seededShuffle(items, seed) {
 }
 
 const spectrum = (n) =>
-  Array.from({ length: n }, (_, i) => oklchToSrgb(SPECTRUM.lightness, SPECTRUM.chroma, (360 * i) / n + 15));
+  Array.from({ length: n }, (_, i) =>
+    oklchToSrgb(SPECTRUM.lightness, SPECTRUM.chroma, (360 * i) / n + 15),
+  );
 
 const BUILDERS = {
   two: () => TWO.hues.map((h) => oklchToSrgb(TWO.lightness, TWO.chroma, h)),
@@ -286,7 +325,9 @@ function renderConic(history, o, palette, ground) {
 
 function isLit(a, b, x, y) {
   const n = a * x * x + b * y * y;
-  return n <= Number.MAX_SAFE_INTEGER ? isPerfectSquare(n) : isPerfectSquare(BigInt(a) * BigInt(x * x) + BigInt(b) * BigInt(y * y));
+  return n <= Number.MAX_SAFE_INTEGER
+    ? isPerfectSquare(n)
+    : isPerfectSquare(BigInt(a) * BigInt(x * x) + BigInt(b) * BigInt(y * y));
 }
 
 function litCount(a, b) {
@@ -306,15 +347,21 @@ export function latticeCoefficients(commits, plans) {
     const lit = litCount(a, b);
     if (lit >= LATTICE_MIN_LIT) return { a, b, lit };
   }
-  throw new Error(`no visible lattice for ${commits} commits and ${plans} plans`);
+  throw new Error(
+    `no visible lattice for ${commits} commits and ${plans} plans`,
+  );
 }
 
 function renderLattice(history, o, palette, ground) {
   const img = newImage(LATTICE_SIDE, LATTICE_SIDE, ground);
-  const { a, b } = latticeCoefficients(history.commits.length, history.plans.length);
+  const { a, b } = latticeCoefficients(
+    history.commits.length,
+    history.plans.length,
+  );
   for (let y = 1; y <= LATTICE_SIDE; y++) {
     for (let x = 1; x <= LATTICE_SIDE; x++) {
-      if (isLit(a, b, x, y)) put(img, x - 1, y - 1, palette[(x + y) % o.colors]);
+      if (isLit(a, b, x, y))
+        put(img, x - 1, y - 1, palette[(x + y) % o.colors]);
     }
   }
   return img;
@@ -354,39 +401,55 @@ function upscale(img, scale) {
   const rgba = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const src = (Math.floor(y / scale) * img.width + Math.floor(x / scale)) * 4;
+      const src =
+        (Math.floor(y / scale) * img.width + Math.floor(x / scale)) * 4;
       rgba.set(img.rgba.subarray(src, src + 4), (y * width + x) * 4);
     }
   }
   return { width, height, rgba };
 }
 
-const RENDERERS = { conic: renderConic, lattice: renderLattice, parity: renderParity };
+const RENDERERS = {
+  conic: renderConic,
+  lattice: renderLattice,
+  parity: renderParity,
+};
 
 export function render(history, options) {
   checkGrain(options.grain, history.unit);
   const palette = buildPalette(options.palette, options.colors);
   const ground = groundColor(options.theme);
-  return upscale(RENDERERS[options.method](history, options, palette, ground), options.scale);
+  return upscale(
+    RENDERERS[options.method](history, options, palette, ground),
+    options.scale,
+  );
 }
 
 const GRID_SLACK = 0.1;
 
 export function gridFor(n, width, height) {
-  if (n === 0) return { cols: 0, rows: 0, extra: 0 };
+  if (n === 0 || width === 0 || height === 0)
+    return { cols: 0, rows: 0, extra: 0 };
   const ideal = Math.sqrt((n * width) / height);
   let best = null;
-  for (let cols = Math.max(1, Math.floor(ideal * (1 - GRID_SLACK))); cols <= Math.ceil(ideal * (1 + GRID_SLACK)); cols++) {
+  for (
+    let cols = Math.max(1, Math.floor(ideal * (1 - GRID_SLACK)));
+    cols <= Math.ceil(ideal * (1 + GRID_SLACK));
+    cols++
+  ) {
     const rows = Math.ceil(n / cols);
     const extra = cols * rows - n;
     const off = Math.abs(cols - ideal);
-    if (!best || extra < best.extra || (extra === best.extra && off < best.off)) best = { cols, rows, extra, off };
+    if (!best || extra < best.extra || (extra === best.extra && off < best.off))
+      best = { cols, rows, extra, off };
   }
   return { cols: best.cols, rows: best.rows, extra: best.extra };
 }
 
 export function cellEdges(count, size) {
-  return Array.from({ length: count + 1 }, (_, k) => Math.round((k * size) / count));
+  return Array.from({ length: count + 1 }, (_, k) =>
+    Math.round((k * size) / count),
+  );
 }
 
 export const WORDMARK = {
@@ -405,13 +468,18 @@ const WORD_MARGIN = 1;
 
 export function wordmarkCells(cols, rows) {
   const lit = new Set();
-  if (cols < WORD_WIDTH + 2 * WORD_MARGIN || rows < GLYPH_HEIGHT + 2 * WORD_MARGIN) return lit;
+  if (
+    cols < WORD_WIDTH + 2 * WORD_MARGIN ||
+    rows < GLYPH_HEIGHT + 2 * WORD_MARGIN
+  )
+    return lit;
   const left = Math.floor((cols - WORD_WIDTH) / 2);
   const top = Math.floor((rows - GLYPH_HEIGHT) / 2);
   [...WORD].forEach((ch, letter) => {
     WORDMARK[ch].forEach((line, y) => {
       [...line].forEach((pixel, x) => {
-        if (pixel === "X") lit.add((top + y) * cols + left + letter * (GLYPH_WIDTH + 1) + x);
+        if (pixel === "X")
+          lit.add((top + y) * cols + left + letter * (GLYPH_WIDTH + 1) + x);
       });
     });
   });
