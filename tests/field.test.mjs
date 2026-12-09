@@ -424,3 +424,13 @@ test("wordmark: lit count, centering, narrow grid, determinism", () => {
   assert.equal(wordmarkCells(60, 8).size, 0);
   assert.equal(wordmarkCells(0, 0).size, 0);
 });
+
+test("gridFor: a canvas with no area has no grid", () => {
+  for (const [w, h] of [
+    [0, 100],
+    [100, 0],
+    [0, 0],
+  ]) {
+    assert.deepEqual(gridFor(10, w, h), { cols: 0, rows: 0, extra: 0 });
+  }
+});

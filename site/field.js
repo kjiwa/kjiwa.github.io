@@ -428,7 +428,8 @@ export function render(history, options) {
 const GRID_SLACK = 0.1;
 
 export function gridFor(n, width, height) {
-  if (n === 0) return { cols: 0, rows: 0, extra: 0 };
+  if (n === 0 || width === 0 || height === 0)
+    return { cols: 0, rows: 0, extra: 0 };
   const ideal = Math.sqrt((n * width) / height);
   let best = null;
   for (

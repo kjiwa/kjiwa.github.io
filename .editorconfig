@@ -10,6 +10,3 @@ indent_size = 2
 
 [*.sh]
 switch_case_indent = true
-
-[*.{awk,jq}]
-indent_size = 2
